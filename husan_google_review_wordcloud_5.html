@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>湖山風景旅館 Sun View Motel｜Google 評論關鍵字雲（完整數據版）</title>
+<style>
+  :root{
+    --bg:#faf8f3;
+    --card:#ffffff;
+    --ink:#2c2c2a;
+    --muted:#5f5e5a;
+    --border:#e4dfd2;
+    --good:#0f6e56;
+    --good-bg:#e1f5ee;
+    --bad:#993c1d;
+    --bad-bg:#faece7;
+    --accent:#854f0b;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",-apple-system,sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    line-height:1.7;
+  }
+  .wrap{max-width:960px;margin:0 auto;padding:32px 20px 64px;}
+  header{text-align:center;margin-bottom:24px;}
+  header h1{font-size:24px;font-weight:700;margin:0 0 6px;}
+  header p{color:var(--muted);font-size:14px;margin:0;}
+  .source-note{
+    background:#fff8e6;
+    border:1px solid #f0d99a;
+    border-radius:10px;
+    padding:12px 16px;
+    font-size:13px;
+    color:#6b4d10;
+    margin-bottom:24px;
+  }
+  .stats{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:10px;
+    margin-bottom:32px;
+  }
+  .stat{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:14px 8px;
+    text-align:center;
+  }
+  .stat .num{font-size:24px;font-weight:700;color:var(--accent);}
+  .stat .label{font-size:12px;color:var(--muted);margin-top:2px;}
+  .stat.neg .num{color:var(--bad);}
+  .stat.pos .num{color:var(--good);}
+  section{margin-bottom:36px;}
+  .section-title{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-size:16px;
+    font-weight:700;
+    margin-bottom:14px;
+  }
+  .dot{width:10px;height:10px;border-radius:50%;display:inline-block;}
+  .dot.good{background:var(--good);}
+  .dot.bad{background:var(--bad);}
+
+  .cloud-card{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:16px;
+    padding:24px;
+    text-align:center;
+  }
+  .filter-bar{
+    display:flex;
+    gap:8px;
+    justify-content:center;
+    margin-bottom:18px;
+    flex-wrap:wrap;
+  }
+  .filter-btn{
+    border:1px solid var(--border);
+    background:var(--card);
+    color:var(--muted);
+    font-size:13px;
+    padding:6px 14px;
+    border-radius:20px;
+    cursor:pointer;
+    font-family:inherit;
+  }
+  .filter-btn.active{
+    background:var(--accent);
+    color:#fff;
+    border-color:var(--accent);
+  }
+
+  .cloud-ellipse{
+    position:relative;
+    width:100%;
+    max-width:820px;
+    height:460px;
+    margin:0 auto;
+  }
+  .cloud-ellipse .word{
+    position:absolute;
+    transform:translate(-50%,-50%);
+    line-height:1.2;
+  }
+  .word-btn{
+    border:none;
+    background:none;
+    font-family:inherit;
+    cursor:pointer;
+    white-space:nowrap;
+    border-radius:8px;
+    padding:2px 6px;
+    transition:background .15s ease;
+  }
+  .word-btn:hover{
+    background:rgba(0,0,0,0.05);
+  }
+  .word-btn.active-kw{
+    background:rgba(133,79,11,0.15);
+  }
+  .word-btn .freq{
+    font-size:10px;
+    font-weight:400;
+    opacity:.6;
+    margin-left:2px;
+    vertical-align:super;
+  }
+  .hint{
+    text-align:center;
+    font-size:12px;
+    color:var(--muted);
+    margin-top:10px;
+  }
+
+  table.freqtable{width:100%;border-collapse:collapse;font-size:13px;margin-top:4px;}
+  table.freqtable th, table.freqtable td{
+    border-bottom:1px solid var(--border);
+    padding:8px 10px;
+    text-align:left;
+  }
+  table.freqtable th{color:var(--muted);font-weight:500;}
+  table.freqtable tr.clickable-row{cursor:pointer;}
+  table.freqtable tr.clickable-row:hover{background:var(--bg);}
+  .badge{
+    display:inline-block;
+    font-size:11px;
+    font-weight:700;
+    padding:2px 8px;
+    border-radius:6px;
+  }
+  .badge.positive{background:var(--good-bg);color:var(--good);}
+  .badge.negative{background:var(--bad-bg);color:var(--bad);}
+
+  .reviews{display:flex;flex-direction:column;gap:14px;}
+  .review-card{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-left:4px solid var(--good);
+    border-radius:10px;
+    padding:16px 18px;
+    font-size:14px;
+  }
+  .review-card.negative{border-left-color:var(--bad);}
+  .review-meta{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    margin-bottom:8px;
+    font-size:12px;
+    color:var(--muted);
+    flex-wrap:wrap;
+    gap:6px;
+  }
+  .review-meta .platform-tag{
+    background:var(--good-bg);
+    color:var(--good);
+    padding:2px 8px;
+    border-radius:6px;
+    font-weight:700;
+    font-size:11px;
+  }
+  .review-card.negative .platform-tag{
+    background:var(--bad-bg);
+    color:var(--bad);
+  }
+  .reviewer-name{font-weight:700;color:var(--ink);}
+  .stars{font-size:13px;color:#d4900b;letter-spacing:1px;}
+  .review-text{color:var(--ink);white-space:pre-wrap;}
+  .clear-filter{
+    text-align:center;
+    margin-bottom:14px;
+  }
+  .clear-filter button{
+    border:1px solid var(--border);
+    background:#fff;
+    color:var(--muted);
+    font-size:12px;
+    padding:5px 12px;
+    border-radius:8px;
+    cursor:pointer;
+    font-family:inherit;
+  }
+  footer{
+    text-align:center;
+    font-size:12px;
+    color:var(--muted);
+    border-top:1px solid var(--border);
+    padding-top:18px;
+    margin-top:8px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>湖山風景旅館 Sun View Motel</h1>
+    <p>Google 評論完整數據分析｜新竹休息．新竹住宿．新竹旅遊首選</p>
+  </header>
+
+  <div class="source-note">
+    <strong>資料來源：</strong>使用者提供的 Google 評論匯出檔（共 74 則，含評論人、客戶類型、評論時間、評論內容、評分星級）。
+    分類規則：<strong>4～5 星 = 正評，1～3 星 = 負評</strong>（本批資料實際星級僅出現 5★／4★／1★，未出現 2★／3★）。
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="num">74</div><div class="label">總評論數</div></div>
+    <div class="stat pos"><div class="num">68</div><div class="label">正評（4-5★）</div></div>
+    <div class="stat neg"><div class="num">6</div><div class="label">負評（1-3★）</div></div>
+    <div class="stat"><div class="num">91.9%</div><div class="label">正評比例</div></div>
+  </div>
+
+  <section>
+    <div class="section-title"><span class="dot good"></span>關鍵字雲（橢圓排列，最高頻關鍵字置中加粗）</div>
+    <div class="filter-bar">
+      <button class="filter-btn active" data-filter="all">全部評論</button>
+      <button class="filter-btn" data-filter="positive">★4-5 正評</button>
+      <button class="filter-btn" data-filter="negative">★1-3 負評</button>
+    </div>
+    <div class="cloud-card">
+      <div class="cloud-ellipse" id="cloud-ellipse"></div>
+      <div class="hint">點擊任一關鍵字，下方評論清單會自動篩選出相關評論原文</div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-title">關鍵字頻率與代表意義（點擊任一列即可篩選）</div>
+    <table class="freqtable">
+      <thead><tr><th>關鍵字</th><th>分類</th><th>出現次數</th><th>正評/負評</th><th>代表意義</th></tr></thead>
+      <tbody id="freq-table-body"></tbody>
+    </table>
+  </section>
+
+  <section id="review-section">
+    <div class="section-title">完整評論原文 <span id="current-filter-label" style="font-size:13px;color:var(--muted);font-weight:400;"></span></div>
+    <div class="clear-filter" id="clear-filter-wrap" style="display:none;">
+      <button id="clear-filter-btn">✕ 清除篩選，顯示全部 74 則</button>
+    </div>
+    <div class="reviews" id="review-list"></div>
+  </section>
+
+  <footer>
+    資料整理時間：2026年6月｜資料來源：使用者提供之 Google 評論匯出檔（74則）｜本報告供行銷文案與口碑分析參考用途
+  </footer>
+
+</div>
+
+<script>
+const reviews = [{"id": 0, "name": "楊晨曦", "type": "度假 ❘ 夫妻/情侶", "time": "6 天前", "text": "櫃檯人員親切禮貌\n打開車庫乾淨整潔\n房間裝潢更是充滿質感！物超所值！！離市區不遠交通便利！！\n房間的電視很大 喜歡大電視的可以來可以看yt\n房間也沒有異味", "stars": 5, "sentiment": "正"}, {"id": 1, "name": "泓璘", "type": "度假 ❘ 夫妻/情侶", "time": "6 天前", "text": "吃早餐的時候遇到老闆，很風趣，然後房間很棒很大浴缸也超高級的感覺，可惜沒有蒸氣不然真的超級頂", "stars": 5, "sentiment": "正"}, {"id": 2, "name": "1632高安妮", "type": "度假 ❘ 夫妻/情侶", "time": "1 週前", "text": "可以點進來看看我的評論，我的分享是\n再真實不過的評論\n• 為什麼會選擇這間！？\n我自己的情境：由於在新竹租屋（目前還是學生👩‍🎓😅），男友要從桃園某區來找我，但因為租屋處小而且只有一張床，他來就只剩餘空的床邊地板睡，而且男友身型比較大隻，也不好意思他來找我，我們擠租屋處睡睡的也不舒服，所以就在線上找尋飯店或民宿住1️⃣晚🫪本來想說抓預算少一點，但剛好有看到此家湖山景在做優惠活動，兩個人住下來平均也不到1000塊，甚至$1000有找！對於飯店比較追求的是離學校以及市區近，以及停車位（一車一機車都停得下！）還有廁所希望不要太偏住宿的簡陋感，以及希望品質希望能看起來稍微不錯！\n• 我自己整理的小小懶人包\n🕹️地點\n距離元培約 10 分鐘車程，前往巨城約 10～20 分鐘，市區及學校都算方便。\n💰 價格（平日／假日）\n透過訂房平台預訂優惠價，雙人入住平均下來每人不到 1000 元，且有附早餐，整體 CP 值不錯。\n🛏️ 房間環境\n房間空間寬敞舒適，整體環境乾淨，燈光與空間設計很有氛圍感，適合情侶約會、小住放鬆。\n🚿 浴室設備\n附按摩 SPA 浴缸，可以泡澡放鬆身心。浴缸旁還有詳細的使用警語與注意事項，包含高血壓患者、傳染性疾病患者及生理期間女性不建議使用等提醒，讓人感受到店家對安全細節的重視。電視也可連接藍牙播放音樂，泡澡時很有儀式感，不過音質表現較普通。\n🚗 停車便利性\n附設獨立停車空間，停車方便，入住及離開的動線都很順暢。\n🍴 早餐或餐飲\n早餐餐廳就在隔壁，隔天有早八課程的情況下也不會覺得趕。起床後直接吃早餐，再出發去學校，時間安排剛剛好。\n👍 優點\n✔️ 距離學校及市區近\n✔️ 停車方便\n✔️ 房間寬敞舒適、有氛圍感\n✔️ 按摩 SPA 浴缸加分\n✔️ SPA 區域有完整安全警語提醒\n✔️ 早餐方便\n✔️ 網路優惠價平均每人不到 1000 元，CP 值不錯\n👎 缺點\n✖️ 浴缸使用時容易有水溢出造成地面積水\n✖️ 積水流至未鋪毛巾區域時較容易濕滑\n✖️ 建議門檻處可增加止滑墊或調整毛巾鋪設位置\n✖️ 電視藍牙音質普通\n⭐ 整體評分\n4.8 / 5 ⭐\n💚補充：早餐餐廳阿姨人很和善親切，早餐提供時間7:00-10:00，記得要帶早餐餐卷去❗️\n客房4.0服務5.0位置4.0\n飯店特色浪漫氛圍 · 物超所值\n房間規格：一房一雙人床一浴室\n附近的活動偏山區\n餐飲地點早餐好吃😋\n重要須知浴室易滑，注意安全", "stars": 5, "sentiment": "正"}, {"id": 3, "name": "陳品華", "type": "度假 ❘ 朋友", "time": "1 週前", "text": "態度很差", "stars": 1, "sentiment": "負"}, {"id": 4, "name": "果果", "type": "度假", "time": "1 週前", "text": "老闆娘超級親切，櫃檯人員服務也很好，早餐雖不多樣，但每樣都好吃，感受得到現做美味，非常推薦新竹旅遊親子住宿可考慮。本次住奢華4人房空間超大，有按摩浴缸和烤箱（可惜烤箱溫度不太夠），房間內插座略少，手機充電位置不多。但整體住宿體驗算近期國旅中很不錯的❤️。\n—————————————\n6/13本次二訪住宿抱著超大期待，就選擇未住過的513房4人奢華家庭房，原本就因為想使用spa按摩浴池而訂較高級房型，結果竟然是壞掉無法使用，經通報櫃檯人員有派一位先生來查看，但也是告知無法處理，想說也晚了就將就泡澡就好，結果也是噩夢開始，球型的塞子可能尺寸不合導致水一直會漏掉（其實這樣會很浪費水的）弄到也疲乏了，家庭成員沐浴完想說先放掉剩餘的水，竟然水會從排水孔倒灌淹到浴池前的馬桶區\n房內提供的RO飲用水還會像機關槍一般彈跳無法使用～退房時有告知服務人員和老闆，都很客氣～", "stars": 4, "sentiment": "正"}, {"id": 5, "name": "Ariel.c", "type": "未標示", "time": "1 週前", "text": "cp值高\n早餐是好吃的清粥小菜，肉鬆必加\n也有蛋沙拉三明治🥪", "stars": 5, "sentiment": "正"}, {"id": 6, "name": "Maggie", "type": "商務人士 ❘ 家庭", "time": "1 週前", "text": "房間乾淨，冷氣正常很涼，早餐不錯吃😋\n蘿蔔糕，米粉湯讚，老闆很nice", "stars": 5, "sentiment": "正"}, {"id": 7, "name": "賴信志", "type": "商務人士 ❘ 家庭", "time": "1 週前", "text": "乾淨整潔的環境，假日價格也不貴\n早餐老闆很熱心介紹🍽️吃法\n體驗到不一樣的滷肉飯層次\n結尾的米粉湯是最後的畫龍點睛。", "stars": 5, "sentiment": "正"}, {"id": 8, "name": "WP Katsu", "type": "未標示", "time": "1 週前", "text": "老闆熱情", "stars": 5, "sentiment": "正"}, {"id": 9, "name": "Kay", "type": "度假 ❘ 夫妻/情侶", "time": "1 週前", "text": "有度假感，房間大，水壓水溫很夠，早餐簡單但用餐感受到老闆很用心，聊天介紹新竹可以去哪裡玩！", "stars": 5, "sentiment": "正"}, {"id": 10, "name": "廖雪霞", "type": "未標示", "time": "1 週前", "text": "哇哇哇！好驚呀、好是驚豔耶！\n人生初體驗住在所謂的汽車旅館竟然打醒了我狹隘老灰狼的印想😂😄😄。\n環境優美、房間寬敞舒適、主題驚唔，讓我頻頻點頭，驚喜連連。很讚喔！\n早餐也很不錯，好有媽媽的味道，還有還有、、老闆像是自家人的親切寒喧問候、推薦介紹已約好下次再來去喔！\n很推薦喔！", "stars": 5, "sentiment": "正"}, {"id": 11, "name": "shilly Ting", "type": "度假 ❘ 夫妻/情侶", "time": "1 週前", "text": "", "stars": 5, "sentiment": "正"}, {"id": 12, "name": "Cerlin Liao", "type": "家庭", "time": "1 週前", "text": "房間好大、乾淨，很不錯的體驗。老闆又親切。\n很棒", "stars": 5, "sentiment": "正"}, {"id": 13, "name": "李孟鴻", "type": "度假 ❘ 夫妻/情侶", "time": "1 週前", "text": "早餐很好吃，老闆人很好，下次來新竹再來住👍", "stars": 5, "sentiment": "正"}, {"id": 14, "name": "李家儀", "type": "度假 ❘ 獨自旅行", "time": "1 週前", "text": "這次入住體驗非常滿意！房間整潔舒適，空間寬敞，設備維護得很好，按摩浴缸和影音設備都很新穎且操作方便。入住時服務人員態度親切，辦理流程快速有效率，讓人感受到賓至如歸的服務品質。\n環境安靜、隱私性高，床鋪柔軟舒適，讓人能夠充分放鬆休息。早餐種類豐富且口味不錯，整體細節都能看出業者的用心。地理位置便利，周邊生活機能佳，無論是休息還是住宿都很適合。\n整體來說，這是一間值得推薦的優質汽車旅館，下次有機會一定會再次入住，也會推薦給親朋好友！", "stars": 5, "sentiment": "正"}, {"id": 15, "name": "蜜蜂北極熊", "type": "未標示", "time": "1 週前", "text": "超級讚", "stars": 5, "sentiment": "正"}, {"id": 16, "name": "Porter", "type": "未標示", "time": "1 週前", "text": "老闆很親切 房間乾淨舒服 早餐好吃～", "stars": 5, "sentiment": "正"}, {"id": 17, "name": "285A021徐瑞蕎", "type": "度假 ❘ 夫妻/情侶", "time": "1 週前", "text": "早餐好吃！房間乾淨 老闆很親切！", "stars": 5, "sentiment": "正"}, {"id": 18, "name": "通訊行回收手機", "type": "未標示", "time": "1 週前", "text": "煙味超重\n衣服放在沙發上整個都煙味\n然後空調也會突然散發煙味\n如果不能控制客人抽煙\n那就用空氣清淨機\n超難受", "stars": 1, "sentiment": "負"}, {"id": 19, "name": "Yan lena", "type": "未標示", "time": "1 週前", "text": "房間舒服、乾淨，停車方便，服務態度很好，下次還會再來。", "stars": 5, "sentiment": "正"}, {"id": 20, "name": "只說實話", "type": "未標示", "time": "1 週前", "text": "裡面環境不錯，還有一些花花草草可以參觀，然後早餐也有中式餐點在冷冷的早上池上一碗熱熱的粥真的是蠻幸福的，地方很大房型高雅充滿貴族氣息，室內很寬敞舒適，大到大人和小孩都可以追逐隔音極佳房間沒異味，湯池超級大😏很豪華早餐美味，老闆熱情招待，要來渡假享受寧靜愜意的時光，新竹湖山風景旅館絕對是首選❤️下次還要來！", "stars": 5, "sentiment": "正"}, {"id": 21, "name": "Sp Huang", "type": "未標示", "time": "1 週前", "text": "房間漂亮乾淨 ，早餐精緻好吃，五星好評", "stars": 5, "sentiment": "正"}, {"id": 22, "name": "林姵汝", "type": "未標示", "time": "1 週前", "text": "早餐有西式也有中式稀飯～老闆很熱情分享周遭的景點，房間乾淨舒服", "stars": 5, "sentiment": "正"}, {"id": 23, "name": "GZ C", "type": "度假 ❘ 獨自旅行", "time": "2 週前", "text": "空間乾乾淨淨,按摩浴缸舒適\n老闆蠻熱情的,喜歡介紹周邊景點", "stars": 5, "sentiment": "正"}, {"id": 24, "name": "黃依婷", "type": "未標示", "time": "2 週前", "text": "環境清幽，空氣好，服務人員很親切，床鋪及隔音品質都好，早餐美味、乾淨，老闆款待客人親切，很不錯的住宿經驗。", "stars": 5, "sentiment": "正"}, {"id": 25, "name": "林心怡", "type": "度假 ❘ 夫妻/情侶", "time": "2 週前", "text": "房間很讚\n整體舒適感還是很棒😊\n每次有來新竹一定都選這間！\n早餐不錯吃、熱情的老闆依舊招呼著來吃早餐住宿旅客！下一次我還是選擇這間！", "stars": 5, "sentiment": "正"}, {"id": 26, "name": "我是羊兒", "type": "未標示", "time": "2 週前", "text": "吃早餐的時候老闆會熱情招呼聊天，可以跟他問景點怎麼走比較比較快～棒棒", "stars": 5, "sentiment": "正"}, {"id": 27, "name": "yang", "type": "度假 ❘ 夫妻/情侶", "time": "2 週前", "text": "一進房間就能感受到舒適與整潔，空間讓人很放鬆。晚上非常安靜，睡眠品質很好，早餐準備得相當用心，每樣都很好吃，老闆待人親切，讓這趟旅程更加充實，整體住宿體驗非常愉快，下次有機會一定會再訪", "stars": 5, "sentiment": "正"}, {"id": 28, "name": "洪義翔", "type": "未標示", "time": "2 週前", "text": "這次和老婆以及兩位好友一起進行為期一週的重機逆時針環島旅行，從南部一路沿著東海岸、花東縱谷、北海岸騎到新竹，入住山湖汽車旅館後，真的讓我們留下非常好的印象。\n經過連日騎乘的疲勞累積，能夠住到這麼舒適的旅館格外珍貴。房間寬敞整潔，設備維護良好，床鋪舒適好睡，讓我們一夜好眠，隔天精神飽滿地繼續旅程。浴室空間大且乾淨，熱水充足，洗去一整天風吹日曬的疲憊後，整個人都輕鬆許多。\n最讓我們印象深刻的是老闆非常親切又健談，知道我們正在進行一週的重機逆時針環島後，熱情地和我們聊天，關心一路上的旅程狀況，也分享許多在地資訊與推薦景點。旅途中遇到這樣充滿人情味的老闆，讓住宿不只是休息的地方，更像是在旅程中認識了一位老朋友。\n旅館停車方便，對於騎乘重機環島的我們來說十分友善，周邊生活機能也相當便利。晚上和老婆及好友們一起分享這幾天環島的趣事與照片，在舒適的房間裡放鬆休息，為這趟旅程增添許多美好的回憶。\n感謝山湖汽車旅館提供優質的住宿環境，也感謝老闆的熱情招待。這裡不只是旅途中的一站，更是我們這趟逆時針環島旅程中溫暖且難忘的回憶。下次再來新竹，一定會再次入住！", "stars": 5, "sentiment": "正"}, {"id": 29, "name": "絲絲", "type": "度假 ❘ 朋友", "time": "2 週前", "text": "第一次在新竹入住\n就找到CP值很高的湖山風景旅館👍\n入房前的服務很好\n房間設施也優\n尤其浴廁的泡澡池真的很棒\n跟老公的入住體驗非常好\n非常推薦親子家庭或是開車的朋友來入住\n老闆非常健談\n餐點也好吃😋", "stars": 5, "sentiment": "正"}, {"id": 30, "name": "金岳社區", "type": "度假 ❘ 夫妻/情侶", "time": "2 週前", "text": "", "stars": 5, "sentiment": "正"}, {"id": 31, "name": "白白", "type": "未標示", "time": "2 週前", "text": "老闆很熱情 環境很舒服乾淨\n浴室還有水療", "stars": 5, "sentiment": "正"}, {"id": 32, "name": "蘇亭潔", "type": "商務人士 ❘ 獨自旅行", "time": "2 週前", "text": "客房乾淨整潔，接待小姐跟老闆親切，老闆說每間房間風格都不同，感覺到老闆的用心。早餐阿姨煮的早餐不錯吃，只是菜色不多，不過一定吃的飽。走路出去四分鐘有超商蠻方便的，星期三剛好有夜市", "stars": 5, "sentiment": "正"}, {"id": 33, "name": "甯堠楊", "type": "未標示", "time": "2 週前", "text": "夜晚藝相不錯，沒啥蚊蟲。\n房間不錯，浴池安全又衛生。\n床還不錯，一覺天亮。\n早上起來去餐廳吃飯，廚娘煮的很健康無負擔，重點非常平價。", "stars": 5, "sentiment": "正"}, {"id": 34, "name": "Summer WU", "type": "度假 ❘ 朋友", "time": "3 週前", "text": "早餐美味，房間乾淨整潔", "stars": 5, "sentiment": "正"}, {"id": 35, "name": "鄭又瑄", "type": "度假 ❘ 家庭", "time": "3 週前", "text": "再回訪∼依然是從入住手續的親切專業，房間如同回家般的輕鬆自在整潔舒適安眠∼好吃的早餐和親切活力的老闆提升了用餐的喜悅，漫步在用心整理的微林樹園開啟了整日的心曠神怡...好棒\n推薦給每位認真工作生活的自己\n來好好放鬆身心再次充電", "stars": 5, "sentiment": "正"}, {"id": 36, "name": "andy k", "type": "未標示", "time": "3 週前", "text": "空氣清新，房間隔音好，無菸味，早餐非早餐店", "stars": 5, "sentiment": "正"}, {"id": 37, "name": "Linalyl S", "type": "未標示", "time": "3 週前", "text": "湖山旅館真的很值得來！入住時間是18：00退房12：00，房價合理，空間大，沒煙味，早餐很有人情味，環境也都整理的很乾淨，老闆很熱情，覺得來住這真的選對了", "stars": 5, "sentiment": "正"}, {"id": 38, "name": "鄧有淳", "type": "度假 ❘ 夫妻/情侶", "time": "3 週前", "text": "房間舒適，早餐用心，值得再來住。", "stars": 5, "sentiment": "正"}, {"id": 39, "name": "Hsuan-Jen Chen", "type": "未標示", "time": "3 週前", "text": "朋友推薦，入住511，房間大，乾淨，很舒服，高CP值，早餐，下次會再來", "stars": 5, "sentiment": "正"}, {"id": 40, "name": "Fayin Johnny", "type": "未標示", "time": "3 週前", "text": "湖山飯店環境氛圍很好～飯店也很乾淨整潔，一進門後很驚艷！空間很舒適，早餐很好吃老闆很親切熱心，下次會再訪", "stars": 5, "sentiment": "正"}, {"id": 41, "name": "ㄗㄗ", "type": "度假 ❘ 夫妻/情侶", "time": "3 週前", "text": "房間很大很舒適，除了冰箱吹風機基本配備都有，還有按摩浴缸！\n最早入住時間是18:00，退房時間是中午12:00\n窗外風景有住在森林中的感覺，門口有個小空地感覺很適合傍晚坐著放空\n老闆非常熱情，這麼好的住宿不能只有我知道", "stars": 5, "sentiment": "正"}, {"id": 42, "name": "郭鎮源", "type": "度假 ❘ 夫妻/情侶", "time": "3 週前", "text": "現在人只有感受不好才會上來留差評，做得好覺得是應該的！而不願給好評～\n我們是十點過後看完電影入住的！找了許久，後來來了這間住住看～\n以這樣的價格，有豐盛的早餐！又有大的落地窗外風景可以看，又有大的方形溫泉泡澡及按摩浴缸！用的沐浴乳、洗髮乳也不錯～\n雖然打了三隻蚊子，但已經能感受到車庫有捕蚊燈及蚊香的味道！有盡力在旅客入住前處理了！\n老闆真的很好客，很親切^o^，但能讓我好好吃早餐嗎？哈哈哈🤣，雖然沒有打擾我們很久～\n老闆的用心感受的到，住起來不像一般的汽車旅館，真的！第一次住這裡，感覺還比一些大飯店好～\n難怪評價那麼好！", "stars": 5, "sentiment": "正"}, {"id": 43, "name": "鍾隆暉", "type": "度假", "time": "3 週前", "text": "房間寬敞、環境清幽，鄰近青草湖適合傍晚散步", "stars": 5, "sentiment": "正"}, {"id": 44, "name": "沈佩儀", "type": "未標示", "time": "3 週前", "text": "第一次訂房有70-80坪房間，裝潢設計時尚，乾淨舒適，有超大浴室及按摩浴缸及蒸氣房\n早餐很棒，咖啡豆漿超好喝\n老闆非常熱情健談，推薦了許多順遊景點。最重要的是房價超級優惠，讚", "stars": 5, "sentiment": "正"}, {"id": 45, "name": "chen chen chen", "type": "度假 ❘ 家庭", "time": "3 週前", "text": "", "stars": 5, "sentiment": "正"}, {"id": 46, "name": "許晶晶", "type": "度假 ❘ 家庭", "time": "3 週前", "text": "房間裡面很乾淨舒適，有超大的按摩浴缸，很讚耶！\n早餐是傳統早餐，還不錯，然後飲料是豆漿奶茶都很好喝！然後老闆超級熱情又健談", "stars": 5, "sentiment": "正"}, {"id": 47, "name": "徐益宏", "type": "家庭", "time": "3 週前", "text": "早餐好吃，住宿高CP值。", "stars": 5, "sentiment": "正"}, {"id": 48, "name": "鄒台生", "type": "未標示", "time": "3 週前", "text": "隨心所欲的出發想在新竹找一個舒服的居住空間，沒想到找到了湖山風景飯店, 雖然是汽車旅館卻讓我們感受到非常的舒服。車子開進去就可以直接到住房的樓下，房間很大很乾淨很有特色。早餐是傳統的稀飯很合我的口味，老闆非常的熱情友善的介紹整個的飯店、還有附近的景點，讓我們在這邊臨時的旅遊之際，感受到無比的溫馨。", "stars": 5, "sentiment": "正"}, {"id": 49, "name": "Michelle Chang", "type": "未標示", "time": "3 週前", "text": "非常滿意，房間設計用心，空間很大，環境優美舒適，隨心所欲找到的住宿體驗，性價比超高，帶家人一起岀來，都感到非常滿意。\n吃早餐時，老闆主動來招呼，介紹此地，也推薦景點，非常熱情，讓我們有賓至如歸之感。\n步行可以到附近公園、青草湖散步🚶，是放鬆休閒的好選擇。", "stars": 5, "sentiment": "正"}, {"id": 50, "name": "邱冠華", "type": "未標示", "time": "3 週前", "text": "環境清幽放鬆，房間乾淨寬敞，早餐也很好吃，服務親切", "stars": 5, "sentiment": "正"}, {"id": 51, "name": "Wen Chieh Huang", "type": "度假 ❘ 夫妻/情侶", "time": "3 週前", "text": "老闆服務很親切，早餐好吃，房間乾淨沒有異味，水療設備很癒療。", "stars": 5, "sentiment": "正"}, {"id": 52, "name": "靈芝草人", "type": "夫妻/情侶", "time": "3 週前", "text": "看外觀舊舊的\n沒想到裡面還滿ok\n不輸法和 薇閣 約克\n------第二次進來 驚艷-----\n外觀看起來像是B級旅館\n內部的豪華感\n和旅館外觀有著根本上的差異\n無與倫比的放鬆\n浴室排水孔\n各項衛生維修項目都很乾淨\n應該是新竹除了法和之外\n最強汽旅了\n我應該會持續在這努力\n直到有小孩\n並取名為謝湖山\n-----第三次來----\n新竹都市叢林角落裡\n人生美好的旅途中\n再一次譜下療癒放鬆的音符\n肥美愛妻覺得舒適\n這一切美好都是這間品牌由上至下的共同努力\nB級外觀 S級體驗\n二次元外的反差萌\n點燃在地人情與愛\n市政府真的要好好考慮頒獎給湖山\n湖山拯救少子化\n已經可列為重大國家政策\n經營業主偉大的理念\n在床第之上的鴛鴦們不無一動容", "stars": 5, "sentiment": "正"}, {"id": 53, "name": "QAQ", "type": "未標示", "time": "3 週前", "text": "老闆很熱情，房間也算乾淨", "stars": 5, "sentiment": "正"}, {"id": 54, "name": "Cheng Tommy", "type": "未標示", "time": "3 週前", "text": "飯店很優質", "stars": 5, "sentiment": "正"}, {"id": 55, "name": "C PH", "type": "未標示", "time": "3 週前", "text": "乾淨舒適", "stars": 5, "sentiment": "正"}, {"id": 56, "name": "Jessica", "type": "未標示", "time": "3 週前", "text": "昨天參加母親在新竹殯儀館的告別式，和家人想就近找一家旅館過夜，次日再啟程回台北，google 看了附近飯店的評論，我們同時都看到這家的好評，很舒適的大浴缸、放鬆的泡了澡🛁、早上起床，房間備有有很美味的耳掛咖啡☕️，早餐餐廳又遇上熱心的老闆，在現場招呼客人，很溫馨的傳統家庭式早餐，配上老板精心挑選的咖啡豆☕️，離開時老闆推薦了附近景點，很親切美好的經驗", "stars": 5, "sentiment": "正"}, {"id": 57, "name": "千千", "type": "度假 ❘ 夫妻/情侶", "time": "3 週前", "text": "第一次看網路上以為是飯店然後覺得很大間很漂亮，結果沒想到是旅館超特別而且泡澡的那個也很大外面的躺椅還有冷氣而且門超大，雖然蚊子蠻多的但是畢竟在山附近難免而且還有捕蚊燈跟蚊香很貼心，老闆也很可愛很會聊天人也親切早餐很棒", "stars": 5, "sentiment": "正"}, {"id": 58, "name": "陳榮宇", "type": "度假 ❘ 夫妻/情侶", "time": "3 週前", "text": "301房間無煙味、乾淨，早餐又是清粥！ 老闆也很熱情，下次釣完魚會再來光顧。", "stars": 5, "sentiment": "正"}, {"id": 59, "name": "Rong Lee", "type": "度假 ❘ 夫妻/情侶", "time": "3 週前", "text": "老闆熱情，粥很好吃，而且是給真的肉鬆不是魚鬆！", "stars": 5, "sentiment": "正"}, {"id": 60, "name": "謝嘉瑩", "type": "商務人士 ❘ 夫妻/情侶", "time": "3 週前", "text": "喜歡大自然的吃完早餐可以去前面的庭院走走\n有許多鳥類、蝴蝶可以觀賞\n工作人員都很熱情", "stars": 5, "sentiment": "正"}, {"id": 61, "name": "焜博許（小Q）", "type": "度假 ❘ 夫妻/情侶", "time": "3 週前", "text": "這次入住 湖山風景旅館 ，整體感受真的非常滿意，從踏進旅館開始，就能感受到放鬆又舒服的氛圍。旅館周圍內很像渡假村，景色十分優美，不論白天還是夜晚都有不同的風情，讓人感覺特別放鬆，彷彿暫時遠離城市的忙碌與壓力。\n房間整理得相當乾淨整潔，空間舒適，設備也維護得很好，住起來非常自在。床鋪柔軟好睡，晚上環境安靜，能真正好好休息。旅館內的環境與佈置也很有質感，看得出經營上的用心與細節。\n另外最讓人印象深刻的是服務人員的態度，每位工作人員都非常親切、有耐心，無論是入住接待還是旅遊問題詢問，都會細心協助，讓人感受到溫暖的人情味。整趟住宿體驗不只是單純過夜，更像是一場放鬆身心的小旅行。\n如果想找一個適合放空、享受自然景色、與家人朋友悠閒度假的地方，我真的很推薦 湖山風景旅館 。下次有機會一定還會再回訪。", "stars": 5, "sentiment": "正"}, {"id": 62, "name": "俐琄", "type": "未標示", "time": "3 週前", "text": "房間乾淨舒適，隔音不錯，晚上休息不會被打擾，床也很好睡！老闆很熱情健談，推薦了很多旅遊景點跟美食，整體住宿體驗很棒！", "stars": 5, "sentiment": "正"}, {"id": 63, "name": "邱佩玲Irene", "type": "度假 ❘ 夫妻/情侶", "time": "3 週前", "text": "早餐很豐富 餐廳的窗景很美 庭院的樹是老闆他們親手栽種的 是一間用心有溫度的旅店 有機會來新竹的朋友可以親身經歷喔", "stars": 5, "sentiment": "正"}, {"id": 64, "name": "張育誠", "type": "商務人士 ❘ 獨自旅行", "time": "3 週前", "text": "房間很乾淨沒有異味 也整理的很好\n交通很方便 車庫也好停車\n隔天早上還有早餐\n老闆服務又超好 下次來新竹還住這邊", "stars": 5, "sentiment": "正"}, {"id": 65, "name": "Z h", "type": "度假", "time": "4個月前", "text": "隔音超級差\n施工也沒提早告知\n早上7-8點就開始聽到敲擊聲\n附近一堆狗叫聲超級吵\n打給櫃檯反應，施工只停了大概5-10秒吧又繼續\n真的不會再來第二次\n床超級晃！根本不適合人睡🙂\n故意不回覆？", "stars": 1, "sentiment": "負"}, {"id": 66, "name": "lcjenq lcjenq", "type": "未標示", "time": "7個月前", "text": "明明是汽車旅館卻包裝成景觀飯店，完全名不符實，另外房間瀰漫著濃濃煙味，整晚只能戴著口罩掩鼻而睡，非常非常糟糕的住宿體驗。", "stars": 1, "sentiment": "負"}, {"id": 67, "name": "yaru Fan", "type": "度假", "time": "10 個月前", "text": "原休息613房客人剛走吧！房卡就給我們了，上一組客人吃檳榔抽煙還在桌上，換601房，可以確認好在給嗎？櫃檯四個人是在？", "stars": 1, "sentiment": "負"}, {"id": 68, "name": "天然風", "type": "度假 ❘ 家庭", "time": "1年前", "text": "有煙味，房間濕氣重\n浴室居然沒有門，連浴簾都沒有，跟家人一起住有夠尷尬，這家旅館有多害怕看不見客人的內心", "stars": 1, "sentiment": "負"}, {"id": 69, "name": "IU N", "type": "度假 ❘ 夫妻/情侶", "time": "6 個月前", "text": "很好是很好，可能剛好住到一間有煙🚬味的房間，但有帶香水微噴就稍微蓋掉了。\n另外，本身是要關全暗才有辦法睡著的體質，可能剛好睡到一間，床的正上方有一顆怎麼關都關不掉的白燈😹\n此次住的是：202房\n地點很推～晚上很chill ，走路2-3分鐘附近有萊爾富 7-11，很方便～\n前台女生服務很好！清潔員跟我們說要走路出門，鐵門關起來，回來的時候在逼卡就能打開，可是回來的時候打不開，前台願意耐心回覆協助我們開啟鐵門，感恩🙏🏽\n下次還會來～\n推推 忘了拍照", "stars": 4, "sentiment": "正"}, {"id": 70, "name": "nono31027", "type": "未標示", "time": "5 個月前", "text": "房間不像一般汽車旅館那麼大，但是很乾淨，一進門覺得很舒服，不過房間內感覺少了一面鏡子，必須到浴室使用，比較不方便，吹風機是壁掛式的，必須在浴室站著使用。早餐還不錯，有稀飯有小菜有三明治有滷肉飯以及咖啡豆漿和奶茶，比一般汽車旅館好。出門在外吃的青菜比較少，想多補充青菜，建議可以再加一樣青菜，像現在高麗菜很便宜，多加個青菜就更超值了。米粉湯平日沒有假日才有。老闆很熱情，在早餐餐廳一直跟每一位住客談話，但是我是喜歡安靜吃飯，安靜享受每一個食物的人，就覺得有一點困擾了。整體來說算不錯，外面空間挺大的，還有庭園造景，有機會會再回訪。", "stars": 4, "sentiment": "正"}, {"id": 71, "name": "cassidy isam", "type": "度假", "time": "2 個月前", "text": "很好的入宿經驗，房間內如果有可調式小夜燈會更好。早餐時間老闆很熱情，會介紹新竹附近景點。", "stars": 4, "sentiment": "正"}, {"id": 72, "name": "Citynomadey", "type": "度假 ❘ 朋友", "time": "5 個月前", "text": "就是個汽車旅館 但跟名字內的風景兩個字沾不上邊 並沒有什麼景觀 不過至少乾乾淨淨的 房間沒有真正的桌子 做文書不太方便 車庫房停車方便 早餐簡單 但是餐廳在哪的標示不太清楚 老闆很健談 入住時間下午18:00比一般旅館晚 適合開車只需要簡單過一晚的人們 或者稍微省點錢的旅客 離新竹市區不算太遠", "stars": 4, "sentiment": "正"}, {"id": 73, "name": "Ken Ken", "type": "度假 ❘ 夫妻/情侶", "time": "10 個月前", "text": "床太軟了啦，老人家找不到施力點….\n老牌摩鐵了，房間漸有日積月累的煙味。\n期待可以改造一番，竹科摩鐵需求相當大，又隱密！", "stars": 4, "sentiment": "正"}];
+const keywordMeaning = {
+  "老闆親切": "最大差異化優勢，人情味是核心賣點，幾乎半數評論提及",
+  "乾淨整潔": "房間與公共空間清潔度是最高頻正評關鍵字",
+  "早餐好吃": "中式現炒、清粥小菜、肉鬆、蘿蔔糕、米粉湯等多次被點名",
+  "按摩浴缸": "硬體設施面最常被提及的亮點，部分房型搭配烤箱、蒸氣室",
+  "服務態度好": "櫃檯與餐廳人員服務態度普遍受到肯定",
+  "煙味問題": "唯一一個負評占多數的關鍵字，4則負評／3則正評都提及煙味相關困擾",
+  "CP值高": "價格實惠、物超所值是重複出現的價值主張",
+  "房間寬敞": "空間大、坪數足是房型賣點之一",
+  "隔音差噪音": "少數評論提到施工噪音、狗叫聲、隔音不佳",
+  "介紹景點美食": "老闆主動推薦新竹景點與在地美食吃法",
+  "環境安靜": "適合休息放鬆，睡眠品質佳",
+  "床鋪舒適": "床鋪柔軟好睡是常見正面描述",
+  "停車方便": "獨立車庫或停車空間方便，動線順暢",
+  "浴室設計問題": "個別評論提到浴室排水、積水、無門簾等設計疑慮",
+  "設備瑕疵": "個別房型出現設備故障案例（如SPA浴缸無法使用、床鋪搖晃）"
+};
+const keywords = [{"word": "乾淨整潔", "count": 36, "reviewIds": [0, 2, 6, 7, 12, 14, 16, 17, 19, 21, 22, 23, 24, 27, 28, 31, 32, 34, 35, 37, 39, 40, 44, 46, 48, 50, 51, 52, 53, 55, 58, 61, 62, 64, 70, 72], "posCount": 36, "negCount": 0, "category": "positive"}, {"word": "老闆親切", "count": 33, "reviewIds": [1, 4, 6, 7, 8, 9, 12, 13, 16, 17, 20, 22, 23, 24, 26, 27, 28, 31, 32, 37, 40, 41, 42, 44, 46, 48, 51, 53, 58, 59, 62, 70, 71], "posCount": 33, "negCount": 0, "category": "positive"}, {"word": "早餐好吃", "count": 20, "reviewIds": [2, 5, 6, 7, 10, 13, 14, 16, 17, 21, 25, 32, 40, 46, 47, 50, 51, 58, 63, 70], "posCount": 20, "negCount": 0, "category": "positive"}, {"word": "按摩浴缸", "count": 11, "reviewIds": [2, 4, 14, 23, 29, 33, 41, 42, 44, 46, 57], "posCount": 11, "negCount": 0, "category": "positive"}, {"word": "服務態度好", "count": 9, "reviewIds": [0, 4, 14, 19, 24, 29, 51, 64, 69], "posCount": 9, "negCount": 0, "category": "positive"}, {"word": "煙味問題", "count": 7, "reviewIds": [18, 37, 58, 66, 67, 68, 73], "posCount": 3, "negCount": 4, "category": "negative"}, {"word": "CP值高", "count": 6, "reviewIds": [0, 2, 5, 29, 39, 47], "posCount": 6, "negCount": 0, "category": "positive"}, {"word": "房間寬敞", "count": 6, "reviewIds": [2, 10, 14, 28, 43, 50], "posCount": 6, "negCount": 0, "category": "positive"}, {"word": "隔音差噪音", "count": 5, "reviewIds": [20, 24, 36, 62, 65], "posCount": 4, "negCount": 1, "category": "positive"}, {"word": "介紹景點美食", "count": 5, "reviewIds": [7, 10, 23, 49, 71], "posCount": 5, "negCount": 0, "category": "positive"}, {"word": "環境安靜", "count": 4, "reviewIds": [14, 27, 61, 70], "posCount": 4, "negCount": 0, "category": "positive"}, {"word": "床鋪舒適", "count": 4, "reviewIds": [14, 28, 61, 62], "posCount": 4, "negCount": 0, "category": "positive"}, {"word": "停車方便", "count": 4, "reviewIds": [2, 19, 28, 72], "posCount": 4, "negCount": 0, "category": "positive"}, {"word": "浴室設計問題", "count": 3, "reviewIds": [2, 4, 68], "posCount": 2, "negCount": 1, "category": "positive"}, {"word": "設備瑕疵", "count": 2, "reviewIds": [4, 65], "posCount": 1, "negCount": 1, "category": "positive"}];
+
+/* ============ 橢圓文字雲排列 ============ */
+const ellipseContainer = document.getElementById('cloud-ellipse');
+const sorted = [...keywords].sort((a,b)=>b.count-a.count);
+const maxN = sorted[0].count;
+const minN = sorted[sorted.length-1].count;
+
+const ELLIPSE_W = 820, ELLIPSE_H = 460;
+const cx = ELLIPSE_W/2, cy = ELLIPSE_H/2;
+const rx = ELLIPSE_W*0.43, ry = ELLIPSE_H*0.41;
+
+function sizeFor(n){
+  const ratio = maxN === minN ? 1 : (n - minN)/(maxN - minN);
+  return 13 + ratio * 25;
+}
+
+const wordButtons = {};
+
+sorted.forEach((item, idx)=>{
+  const span = document.createElement('span');
+  span.className = 'word';
+  const isCenter = idx === 0;
+  const fontSize = isCenter ? 44 : sizeFor(item.count);
+
+  let x, y;
+  if(isCenter){
+    x = cx; y = cy;
+  } else {
+    const ring = Math.floor((idx-1) / 6);
+    const posInRing = (idx-1) % 6;
+    const ringsTotal = Math.max(Math.ceil((sorted.length-1)/6),1);
+    const ringScale = 0.42 + (ring / Math.max(ringsTotal-1,1)) * 0.58;
+    const angle = (posInRing / 6) * 2 * Math.PI + (ring * 0.5);
+    x = cx + Math.cos(angle) * rx * ringScale;
+    y = cy + Math.sin(angle) * ry * ringScale;
+  }
+
+  span.style.left = x + 'px';
+  span.style.top = y + 'px';
+
+  const btn = document.createElement('button');
+  btn.className = 'word-btn';
+  btn.style.fontSize = fontSize + 'px';
+  const isNeg = item.category === 'negative';
+  btn.style.fontWeight = isCenter ? '700' : (item.count >= 9 ? '700' : '500');
+  btn.style.color = isNeg ? (item.count>=5 ? '#993c1d' : '#d85a30') : (isCenter ? '#085041' : (item.count >= 9 ? '#0f6e56' : '#1d9e75'));
+  btn.innerHTML = item.word + '<span class="freq">x' + item.count + '</span>';
+  btn.addEventListener('click', ()=> filterByKeyword(item));
+  wordButtons[item.word] = btn;
+
+  span.appendChild(btn);
+  ellipseContainer.appendChild(span);
+});
+
+/* ============ 頻率表 ============ */
+const tbody = document.getElementById('freq-table-body');
+sorted.forEach(k=>{
+  const tr = document.createElement('tr');
+  tr.className = 'clickable-row';
+  tr.addEventListener('click', ()=> filterByKeyword(k));
+
+  const tdWord = document.createElement('td');
+  tdWord.textContent = k.word;
+  tdWord.style.fontWeight = '700';
+  tr.appendChild(tdWord);
+
+  const tdCat = document.createElement('td');
+  const badge = document.createElement('span');
+  badge.className = 'badge ' + k.category;
+  badge.textContent = k.category === 'positive' ? '優點' : '待改善';
+  tdCat.appendChild(badge);
+  tr.appendChild(tdCat);
+
+  const tdCount = document.createElement('td');
+  tdCount.textContent = 'x' + k.count;
+  tr.appendChild(tdCount);
+
+  const tdSplit = document.createElement('td');
+  tdSplit.textContent = k.posCount + '正 / ' + k.negCount + '負';
+  tr.appendChild(tdSplit);
+
+  const tdMeaning = document.createElement('td');
+  tdMeaning.textContent = keywordMeaning[k.word] || '';
+  tdMeaning.style.color = 'var(--muted)';
+  tdMeaning.style.fontSize = '12px';
+  tr.appendChild(tdMeaning);
+
+  tbody.appendChild(tr);
+});
+
+/* ============ 評論清單渲染 ============ */
+const list = document.getElementById('review-list');
+const filterLabel = document.getElementById('current-filter-label');
+const clearWrap = document.getElementById('clear-filter-wrap');
+let activeStarFilter = 'all';
+let activeKeyword = null;
+
+function starString(n){
+  return '★'.repeat(n) + '☆'.repeat(5-n);
+}
+
+function renderReviews(){
+  list.innerHTML = '';
+  let shown = 0;
+  reviews.forEach((r)=>{
+    const isNegative = r.stars <= 3;
+    if(activeStarFilter === 'positive' && isNegative) return;
+    if(activeStarFilter === 'negative' && !isNegative) return;
+    if(activeKeyword && !activeKeyword.reviewIds.includes(r.id)) return;
+    if(!r.text) return;
+
+    shown++;
+    const card = document.createElement('div');
+    card.className = 'review-card' + (isNegative ? ' negative' : '');
+
+    const meta = document.createElement('div');
+    meta.className = 'review-meta';
+    const left = document.createElement('span');
+    const nameSpan = document.createElement('span');
+    nameSpan.className = 'reviewer-name';
+    nameSpan.textContent = r.name;
+    left.appendChild(nameSpan);
+    const typeSpan = document.createElement('span');
+    typeSpan.style.marginLeft = '8px';
+    typeSpan.style.color = 'var(--muted)';
+    typeSpan.textContent = r.type !== '未標示' && r.type !== 'nan' ? ' · ' + r.type : '';
+    left.appendChild(typeSpan);
+    const timeSpan = document.createElement('span');
+    timeSpan.style.marginLeft = '8px';
+    timeSpan.style.color = 'var(--muted)';
+    timeSpan.textContent = ' · ' + r.time;
+    left.appendChild(timeSpan);
+    meta.appendChild(left);
+
+    const right = document.createElement('span');
+    const tag = document.createElement('span');
+    tag.className = 'platform-tag';
+    tag.textContent = isNegative ? '負評' : '正評';
+    right.appendChild(tag);
+    const stars = document.createElement('span');
+    stars.className = 'stars';
+    stars.style.marginLeft = '8px';
+    stars.textContent = starString(r.stars);
+    right.appendChild(stars);
+    meta.appendChild(right);
+
+    card.appendChild(meta);
+
+    const text = document.createElement('div');
+    text.className = 'review-text';
+    text.textContent = r.text;
+    card.appendChild(text);
+
+    list.appendChild(card);
+  });
+
+  if(shown === 0){
+    const empty = document.createElement('p');
+    empty.style.textAlign = 'center';
+    empty.style.color = 'var(--muted)';
+    empty.style.fontSize = '13px';
+    empty.textContent = '目前篩選條件下沒有符合的評論。';
+    list.appendChild(empty);
+  }
+}
+
+function filterByKeyword(item){
+  Object.values(wordButtons).forEach(b=>b.classList.remove('active-kw'));
+  if(wordButtons[item.word]) wordButtons[item.word].classList.add('active-kw');
+  activeKeyword = item;
+  filterLabel.textContent = '\u2014 \u5df2\u7be9\u9078\u95dc\u9375\u5b57\u300c' + item.word + '\u300d\uff08' + item.reviewIds.length + ' \u5247\uff09';
+  clearWrap.style.display = 'block';
+  renderReviews();
+  document.getElementById('review-section').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+document.getElementById('clear-filter-btn').addEventListener('click', ()=>{
+  activeKeyword = null;
+  Object.values(wordButtons).forEach(b=>b.classList.remove('active-kw'));
+  filterLabel.textContent = '';
+  clearWrap.style.display = 'none';
+  renderReviews();
+});
+
+document.querySelectorAll('.filter-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    activeStarFilter = btn.getAttribute('data-filter');
+    renderReviews();
+  });
+});
+
+renderReviews();
+</script>
+</body>
+</html>
